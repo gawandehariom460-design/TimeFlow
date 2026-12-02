@@ -1,0 +1,5 @@
+{width:27px;height:27px}.form-row{gap:8px}.modal{padding:19px}.planner{grid-template-columns:57px 1fr}.time-line span{font-size:8px}.time-line i{left:43px}.schedule-list{padding-left:9px}.goal-create{align-items:stretch}.goal-create .primary-btn{font-size:9px;padding:0 9px;white-space:nowrap}.goal-detail .goal-top{gap:7px}.goal-detail .text-btn{font-size:8px}footer{font-size:8px}}
+.local-badge{font-size:9px;color:#83889a;background:#f3f4fa;border:1px solid #eceef3;border-radius:20px;padding:6px 9px;white-space:nowrap}
+@media(max-width:800px){.local-badge{display:none}}
+.focus-modes{display:flex;justify-content:center;gap:6px;margin:18px auto 0}.focus-modes button{border:1px solid #eceef4;border-radius:20px;background:transparent;color:#8d91a4;font-size:9px;padding:7px 10px}.focus-modes button.selected{background:#f0f1ff;border-color:#e3e5ff;color:#6875e8;font-weight:700}
+@media(max-width:480px){.focus-modes button{padding:7px 8px;font-size:8px}}
