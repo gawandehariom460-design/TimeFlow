@@ -1,36 +1,47 @@
 # TimeFlow
 
-**TimeFlow** is a responsive personal day planner for tasks, schedules, focus sessions, goals, and a weekly progress view.
+TimeFlow is a responsive planner for tasks, goals, a daily schedule, focus sessions, and weekly progress.
 
-## What works now
+## Account and data security
 
-- Add, edit, complete, and delete tasks; filter by status and search task names.
-- Choose a date for each task and navigate the planner by day.
-- Track a 25-minute focus session; the timer resumes from its saved end time after a refresh.
-- Create goals and update their progress.
-- Review task completion and planned time in the dashboard and Insights page.
-- Switch between light and dark appearance.
-- Install the site as a PWA; static app files can be cached for offline launch.
+- Sign-in uses a six-digit email one-time code through Supabase Auth. Users can sign in or create an account with an email address.
+- Tasks, goals, and schedule items are stored in Supabase Postgres. Row-level security policies restrict each account to rows with its own user ID.
+- The browser uses only a Supabase publishable key (or legacy anon key). Never place a `service_role` key or any secret key in this frontend or GitHub Pages.
+- Focus timer state, focus minutes, and appearance preference remain on the current browser, scoped to the signed-in account. They do not sync between devices.
 
-Tasks, goals, appearance, and timer state are stored **in this browser on this device**. They are not uploaded or synced. The app has no sign-in or shared accounts, so do not use it to store information that must be private from other people who use this browser profile.
+## Connect a Supabase project
+
+1. Create a Supabase project for TimeFlow, or choose a project you are comfortable sharing with this app. Avoid reusing a database that holds unrelated private data unless you intend to.
+2. In the Supabase SQL Editor, run `supabase/migrations/0001_timeflow.sql`, then `supabase/migrations/0002_timeflow_user_data.sql`, in that order. The migrations enable row-level security and grant the signed-in role only the table operations it needs.
+3. In **Authentication > Providers > Email**, enable email sign-in and email confirmations.
+4. In **Authentication > Email Templates**, edit both **Magic Link or OTP** and **Confirm signup** to include `{{ .Token }}` so users receive a six-digit code rather than only a link. A basic template is:
+
+   ```html
+   <h2>Your TimeFlow sign-in code</h2>
+   <p>Enter this one-time code in TimeFlow: <strong>{{ .Token }}</strong></p>
+   ```
+
+5. In **Authentication > URL Configuration**, set the Site URL to `https://gawandehariom460-design.github.io/TimeFlow/`.
+6. For reliable email delivery to public users, configure an SMTP provider in Supabase. Supabase's built-in email sender is intended for limited testing and has low sending limits. Consider enabling CAPTCHA in Supabase Auth before inviting a large audience.
+7. In the GitHub repository, open **Settings > Secrets and variables > Actions > Variables** and add:
+   - `VITE_SUPABASE_URL` - the project's API URL.
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` - the `sb_publishable_...` key (or the legacy anon key).
+8. Open **Actions > Build TimeFlow** and run the workflow, or push another commit. The Pages site will show the sign-in screen after the deployment includes both variables.
+
+If Supabase credentials are not configured, the site shows a setup screen. If the database migration is missing, sign-in can succeed but the planner will show a database setup error until both migrations have been run.
 
 ## Run locally
 
-1. Install Node.js 20 or later.
-2. In PowerShell, open this folder and run `npm ci`.
-3. Run `npm run dev` and keep that terminal open while using the app.
-4. Open the `Local` URL Vite prints. Use the exact port shown (usually 5173).
-5. Run `npm run build` to verify and create the production site in `dist/`.
+1. Install Node.js 22 or later.
+2. Copy `.env.example` to `.env` and fill in the Supabase project URL and publishable key.
+3. Run `npm install`, then `npm run dev`.
+4. Open the local URL printed by Vite. Use `npm run build` to create the production files in `dist/`.
 
 ## GitHub Pages
 
-The workflow at `.github/workflows/deploy.yml` builds and deploys the `main` branch. It uses the lockfile and needs no Supabase secrets. In the repository, set **Settings > Pages > Build and deployment > Source > GitHub Actions**. Push this project to the `main` branch; each push then publishes the latest build. The site URL follows `https://<account>.github.io/<repository>/.`
-
-## Supabase
-
-`supabase/migrations/0001_timeflow.sql` is a starter database schema with row-level security. It is **not connected to the current app**. The `.env.example` values are placeholders; there is no authentication or remote sync until the Supabase client, sign-in flow, and data services are implemented and configured.
+The workflow in `.github/workflows/deploy.yml` installs dependencies, builds the site, and deploys the `main` branch. The repository's Pages source must be set to **GitHub Actions**. The live site is `https://gawandehariom460-design.github.io/TimeFlow/`.
 
 ## Current limits
 
-Recurring routines, calendar drag-and-drop, reminders, notification delivery, CSV/JSON export, and detailed analytics are not implemented. The planner schedules tasks by date and time; it does not yet detect overlapping time blocks. The weekly chart summarizes completed tasks, not hours tracked.
+TimeFlow currently has no account deletion screen, export flow, reminders, recurring routines, calendar drag-and-drop, or cross-device sync for focus settings. Do not use it to store passwords, payment details, or other information that should not be kept in a personal planner.
 
